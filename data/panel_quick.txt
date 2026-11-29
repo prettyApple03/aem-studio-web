@@ -1,0 +1,10 @@
+# 빠른 실행 확인용 구속 일축재하 패널 (논문 전체 격자는 panel_paper.txt)
+case = panel
+width_m = 3
+height_m = 3
+thickness_m = 0.2
+e_gpa = 30
+traction_mpa = 5
+poisson_ratios = 0.20
+aem_meshes = 10, 20
+springs_per_face = 5

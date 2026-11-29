@@ -1,0 +1,13 @@
+# 빠른 실행 확인용 횡력 벽체 (논문 전체 격자는 wall_paper.txt)
+case = wall
+width_m = 3
+height_m = 3
+thickness_m = 0.2
+e_gpa = 30
+traction_mpa = 5
+poisson_ratios = 0.20
+aem_meshes = 10, 20, 40
+springs_per_face = 5
+fem_meshes = 10, 20, 40
+aem_extrapolation = 10, 20, 40
+same_point = yes

@@ -1,0 +1,49 @@
+2차원 응용요소법 포아송 효과 해석 결과
+
+[INPUT]
+input_file = wall_same_point.txt
+input_sha256 = d907788b81bdafbe982d5feeb5b2a1b7ebea9b14430c0e744d9b3da47575479d
+case = wall
+width_m = 3
+height_m = 3
+thickness_m = 0.2
+e_gpa = 30
+traction_mpa = 5
+poisson_ratios = 0.2
+aem_meshes = 160
+springs_per_face = 5
+fem_meshes = 50, 100, 200
+aem_extrapolation = none
+same_point = yes
+solver = SciPy sparse direct
+
+횡력을 받는 벽체 (논문 4.3절, Table 3)
+하단을 고정하고 우측 경계에 균일한 +x 방향 표면력을 가합니다. 모든 모델은 무보강입니다.
+AEM은 우측 상단 요소 중심, Q4는 우측 상단 꼭짓점에서 수평 변위를 평가합니다.
+standard = 표준 AEM, diagonal = 대각 스프링 AEM. DOF는 구속 전 자유도 수입니다.
+error_pct = 100 × (AEM 변위 − Q4 기준 변위) / Q4 기준 변위입니다.
+
+===== 포아송비 nu = 0.2 =====
+
+[Q4_REFERENCE]
+     n        DOF     u_corner_mm
+    50       5202     1.679122528
+   100      20402     1.679956588
+   200      80802     1.680217863
+Q4 Richardson 외삽 수렴차수 p = 1.674583
+외삽값은 격자 세분화에 따른 추정 기준해이며, 엄밀해는 아닙니다.
+Q4 기준 변위 [mm] = 1.680337044
+
+[AEM_WALL]
+model           n        DOF          u_x_mm     error_pct
+standard      160      76800     1.624513503     -3.322163
+diagonal      160      76800     1.662788205     -1.044364
+
+[SAME_POINT_Q4]
+외삽 없이 최세밀 200×200 Q4 해를 사용한 보조 비교입니다.
+세 상대 차이의 공통 분모는 이 Q4 해의 꼭짓점 변위 1.680217863 mm입니다.
+total_pct = AEM 중심 − Q4 꼭짓점; matched_pct = AEM 중심 − Q4 동일 중심.
+position_pp = Q4 동일 중심 − Q4 꼭짓점 (단위: %p). total_pct = matched_pct + position_pp.
+model           n          x_m          y_m    Q4_center_mm    total_pct  matched_pct  position_pp
+standard      160     2.990625     2.990625     1.674681638    -3.315306    -2.985811    -0.329495
+diagonal      160     2.990625     2.990625     1.674681638    -1.037345    -0.707851    -0.329495

@@ -1,0 +1,14 @@
+# 논문 4.3절 Table 3 및 Fig. 5 재현
+# AEM 하단 강체 행 고정, Q4 기하학적 하단 고정. 우측 수평 인장.
+case = wall
+width_m = 3
+height_m = 3
+thickness_m = 0.2
+e_gpa = 30
+traction_mpa = 5
+poisson_ratios = 0.10, 0.20, 0.30
+aem_meshes = 20, 40, 80, 160
+springs_per_face = 5
+fem_meshes = 50, 100, 200
+aem_extrapolation = 40, 80, 160
+same_point = yes
