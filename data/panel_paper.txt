@@ -1,0 +1,11 @@
+# 논문 4.2절 Table 2 및 Fig. 4 재현
+# 우측 수평 인장, 좌측 u=0, 상하단 v=0. n은 한 변의 요소 수.
+case = panel
+width_m = 3
+height_m = 3
+thickness_m = 0.2
+e_gpa = 30
+traction_mpa = 5
+poisson_ratios = 0.10, 0.20, 0.30
+aem_meshes = 10, 20, 40, 80
+springs_per_face = 5
