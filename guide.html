@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e7e7e3">
+  <title>AEM Studio · 사용 가이드</title>
+  <meta name="description" content="AEM Studio의 형상 모델러와 논문 예제를 쓰는 방법: 그리기, 지점과 하중, 결과 읽기, 단축키">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151515'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Crect x='7' y='7' width='7' height='7'/%3E%3Crect x='18' y='7' width='7' height='7'/%3E%3Crect x='7' y='18' width='7' height='7'/%3E%3C/g%3E%3Crect x='18' y='18' width='7' height='7' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body class="guide-page">
+  <header class="masthead">
+    <a class="brand" href="index.html" aria-label="AEM Studio 홈"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-name">AEM<span class="brand-light">studio</span></span></a>
+    <nav aria-label="주 메뉴">
+      <a class="nav-item" href="modeler.html">형상 모델러</a>
+      <a class="nav-item" href="paper.html">논문 예제</a>
+      <a class="nav-item active" href="guide.html" aria-current="page">사용 가이드</a>
+    </nav>
+    <div class="masthead-right"><span class="local-tag"><span></span> 브라우저 안에서 계산</span></div>
+  </header>
+  <div class="sheet">
+    <main id="main-content">
+      <header class="guide-head">
+        <h1>사용 가이드</h1>
+        <p>AEM Studio에는 화면이 둘 있습니다. <a href="#modeler">형상 모델러</a>는 직접 그린 형상을 풀고, <a href="#paper">논문 예제</a>는 논문의 세 사례를 재생합니다. 필요한 항목만 골라 읽으세요.</p>
+      </header>
+      <div class="guide-layout">
+        <nav class="guide-toc" aria-label="목차">
+          <p>형상 모델러</p>
+          <ol>
+            <li><a href="#m-start">세 단계로 시작하기</a></li>
+            <li><a href="#m-draw">형상 그리기</a></li>
+            <li><a href="#m-input">숫자로 입력하기</a></li>
+            <li><a href="#m-snap">스냅과 화면 이동</a></li>
+            <li><a href="#m-edit">고치기 · 옮기기 · 지우기</a></li>
+            <li><a href="#m-conditions">지점과 하중</a></li>
+            <li><a href="#m-mesh">요소 크기와 큰 모델</a></li>
+            <li><a href="#m-results">결과 보기</a></li>
+            <li><a href="#m-study">격자 수렴과 저장</a></li>
+            <li><a href="#m-poisson">포아송 효과 확인하기</a></li>
+            <li><a href="#m-theory">두 모델과 Q4 기준</a></li>
+            <li><a href="#m-keys">단축키</a></li>
+            <li><a href="#m-limits">알아둘 점</a></li>
+          </ol>
+          <p>논문 예제</p>
+          <ol>
+            <li><a href="#p-start">무엇을 보여 주나</a></li>
+            <li><a href="#p-sim">시뮬레이션 보기</a></li>
+            <li><a href="#p-graphs">그래프 읽기</a></li>
+            <li><a href="#p-metrics">지표와 평가 위치</a></li>
+            <li><a href="#p-check">확인값</a></li>
+            <li><a href="#p-run">직접 계산하기</a></li>
+            <li><a href="#p-trouble">오류가 나면</a></li>
+          </ol>
+        </nav>
+        <div class="guide-body">
+
+          <section class="guide-part" id="modeler">
+            <div class="part-head"><h2>형상 모델러</h2><a class="button secondary small" href="modeler.html">형상 모델러 열기</a></div>
+            <p class="lead">캐드처럼 형상을 그리면 정사각 요소로 나누고, 같은 요소망을 표준 AEM과 대각 스프링 AEM으로 풉니다. 계산은 브라우저 안에서 하며, 모델을 고치면 바로 다시 계산합니다.</p>
+
+            <article id="m-start">
+              <h3>세 단계로 시작하기</h3>
+              <ol class="steps">
+                <li><strong>형상을 그립니다</strong><span>선·호·사각형·원으로 닫힌 도형을 그립니다. 처음이라면 화면 맨 위의 예제 가운데 하나를 눌러 시작해도 됩니다.</span></li>
+                <li><strong>지점과 하중을 줍니다</strong><span>‘지점’이나 ‘분포하중’을 고르고 변을 누릅니다. 지점과 하중이 모두 있으면 바로 계산합니다.</span></li>
+                <li><strong>두 모델을 비교합니다</strong><span>아래 ‘두 모델 비교’에서 변형과 요소 색을 보고, 요소를 눌러 값을 확인합니다.</span></li>
+              </ol>
+              <p class="tip">새로고침하면 빈 화면으로 돌아갑니다. 남길 모델은 <b>모델 저장</b>으로 내려받고, <b>모델 열기</b>로 다시 불러오세요.</p>
+            </article>
+
+            <article id="m-draw">
+              <h3>형상 그리기</h3>
+              <table>
+                <thead><tr><th>도구</th><th>그리는 방법</th></tr></thead>
+                <tbody>
+                  <tr><td>선 <kbd>L</kbd></td><td>점을 차례로 누릅니다. 선이 다른 선이나 도형과 함께 사방을 막는 순간 그 안이 채워지고 선이 끝납니다.</td></tr>
+                  <tr><td>호 <kbd>A</kbd></td><td>시작점과 끝점을 누른 다음, 마우스를 움직여 휘는 정도(반지름)를 정하고 한 번 더 누릅니다. 끝점을 누르기 전에도 호가 마우스를 따라 그려지며, 앞의 선에서 꺾이지 않고 이어지는 모양이 기본입니다. 그리는 중에 <kbd>L</kbd>과 <kbd>A</kbd>로 선과 호를 바꿔 가며 이어 그릴 수 있습니다.</td></tr>
+                  <tr><td>사각형 <kbd>R</kbd></td><td>구석점을 한 번 누르고, 움직여 크기를 본 뒤 한 번 더 누릅니다.</td></tr>
+                  <tr><td>원 <kbd>C</kbd></td><td>중심을 한 번 누르고, 반지름만큼 움직여 한 번 더 누릅니다.</td></tr>
+                </tbody>
+              </table>
+              <ul>
+                <li><b>겹치는 도형은 하나로 합쳐지고, 다른 도형 안에 그린 닫힌 도형은 구멍이 됩니다.</b> 오른쪽 목록의 ＋(재료), −(구멍), ╱(열린 선) 표시로 확인하고, 뜻과 다르면 도형을 골라 ‘역할’을 바꾸세요.</li>
+                <li>선을 막지 않고 끝내려면 <kbd>Enter</kbd>, <kbd>Space</kbd> 또는 오른쪽 단추, 처음 점으로 닫으려면 <kbd>C</kbd>, 한 점만 취소하려면 <kbd>U</kbd>를 누릅니다.</li>
+                <li>호를 휘는 중에는 <kbd>Enter</kbd>가 보이는 모양 그대로 정하고, <kbd>U</kbd>가 끝점을 다시 고르게 하며, 숫자 하나를 입력하면 그 반지름의 호가 됩니다. 호 도구에서 <kbd>C</kbd>를 누르면 처음 점으로 돌아가는 호를 휘어 닫습니다.</li>
+                <li><kbd>Esc</kbd>는 그린 데까지 남기고 명령을 끝냅니다.</li>
+                <li>경사진 변과 곡선은 요소 크기의 계단 모양이 됩니다.</li>
+              </ul>
+            </article>
+
+            <article id="m-input">
+              <h3>숫자로 입력하기</h3>
+              <p>그리는 중에 숫자를 치면 명령 줄의 입력 칸으로 들어가고, <kbd>Enter</kbd>나 <kbd>Space</kbd>로 적용합니다. 길이는 m, 각도는 도(반시계가 +)입니다.</p>
+              <table>
+                <thead><tr><th>입력</th><th>뜻</th><th>예</th></tr></thead>
+                <tbody>
+                  <tr><td><code>x,y</code></td><td>좌표(절대)</td><td><code>3,2</code></td></tr>
+                  <tr><td><code>@가로,세로</code></td><td>직전 점에서 잰 거리</td><td><code>@1,0</code></td></tr>
+                  <tr><td><code>길이&lt;각도</code></td><td>직전 점에서 그 각도로 잰 길이</td><td><code>2&lt;45</code></td></tr>
+                  <tr><td>숫자 하나</td><td>선: 십자선 방향으로의 길이 · 원: 반지름 · 호: 끝점을 누른 뒤 반지름 · 회전: 각도</td><td><code>1.5</code></td></tr>
+                  <tr><td><code>폭,높이</code></td><td>사각형: 첫 구석점 다음에 입력</td><td><code>4,3</code></td></tr>
+                  <tr><td><code>d지름</code></td><td>원: 지름으로 입력</td><td><code>d2</code></td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article id="m-snap">
+              <h3>스냅과 화면 이동</h3>
+              <table>
+                <thead><tr><th>기능</th><th>키</th><th>하는 일</th></tr></thead>
+                <tbody>
+                  <tr><td>격자 스냅</td><td><kbd>F9</kbd></td><td>십자선이 요소 크기 간격의 격자에 붙습니다.</td></tr>
+                  <tr><td>객체 스냅</td><td><kbd>F3</kbd></td><td>도형의 끝점 □, 중간점 △, 중심 ○, 사분점 ◇, 교차점 ×, 선 위의 근처점에 붙습니다. 지점과 하중을 줄 때도 같습니다.</td></tr>
+                  <tr><td>직교</td><td><kbd>F8</kbd> 또는 <kbd>Shift</kbd></td><td>가로·세로 방향으로만 그리고 옮깁니다.</td></tr>
+                  <tr><td>격자선 표시</td><td><kbd>F7</kbd></td><td>격자선을 숨기거나 다시 보입니다.</td></tr>
+                  <tr><td>확대·축소</td><td>마우스 휠</td><td>십자선 자리를 중심으로 확대합니다.</td></tr>
+                  <tr><td>화면 이동</td><td>휠 단추를 누른 채 끌기</td><td></td></tr>
+                  <tr><td>전체 보기</td><td><kbd>Home</kbd> 또는 휠 단추 두 번</td><td>모델 전체가 보이도록 돌아옵니다.</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article id="m-edit">
+              <h3>고치기 · 옮기기 · 지우기</h3>
+              <table>
+                <thead><tr><th>도구</th><th>쓰는 방법</th></tr></thead>
+                <tbody>
+                  <tr><td>선택 <kbd>V</kbd></td><td>도형을 누르면 파란 그립이 생깁니다. 그립을 끌면 구석·변·꼭짓점·반지름이 바뀌고, 안쪽을 끌면 통째로 옮겨집니다. 오른쪽 목록에서 좌표와 크기를 숫자로 고칠 수도 있습니다.</td></tr>
+                  <tr><td>지우기 <kbd>E</kbd></td><td>누른 것 하나를 지우거나, 끌어서 범위로 지웁니다. 왼쪽→오른쪽으로 끌면 완전히 들어온 것만, 오른쪽→왼쪽으로 끌면 걸친 것까지 지웁니다.</td></tr>
+                  <tr><td>복사 <kbd>C</kbd> <kbd>O</kbd></td><td>도형, 기준점, 놓을 점 순서로 누릅니다. 여러 번 놓을 수 있고 <kbd>Enter</kbd>로 끝냅니다. <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd>도 됩니다.</td></tr>
+                  <tr><td>이동 <kbd>M</kbd></td><td>도형, 기준점, 옮길 점 순서로 누릅니다.</td></tr>
+                  <tr><td>회전 <kbd>R</kbd> <kbd>O</kbd></td><td>도형과 회전 중심을 누른 다음, 각도를 입력하거나 방향을 눌러 정합니다. 사각형은 90° 단위로 돌려야 사각형으로 남습니다.</td></tr>
+                  <tr><td>대칭 <kbd>M</kbd> <kbd>I</kbd></td><td>도형을 고르고 대칭선의 두 점을 누릅니다. 원본은 남습니다.</td></tr>
+                  <tr><td>되돌리기</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd>, 다시 실행은 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td></tr>
+                </tbody>
+              </table>
+              <p class="tip">지점과 하중은 도형과 함께 옮겨지거나 복사되지 않습니다. 도형을 옮긴 뒤에는 다시 지정하세요.</p>
+            </article>
+
+            <article id="m-conditions">
+              <h3>지점과 하중</h3>
+              <ul>
+                <li><b>지점</b> <kbd>S</kbd> · 변에 가져가면 그 변이 밝게 표시됩니다. 누르면 변 전체가 잡히고, 끌면 그 범위만 잡힙니다. 형상 안을 누르면 그 요소 하나를 잡습니다. 가로·세로·회전 가운데 무엇을 고정할지는 오른쪽 목록에서 바꿉니다.</li>
+                <li><b>분포하중</b> <kbd>D</kbd> · 변을 누른 다음(일부만이면 끌어서 범위 지정) 마우스를 움직여 화살표를 늘리고 한 번 더 누릅니다.</li>
+                <li><b>집중하중</b> <kbd>F</kbd> · 점을 누른 다음 같은 방법으로 화살표를 늘립니다. 누른 자리의 요소 중심에 작용합니다.</li>
+                <li><b>자중</b> · 화면 아래의 ‘자중’을 켜고 단위중량(kN/m³)을 넣습니다.</li>
+              </ul>
+              <p>화살표는 하중이 걸리는 자리에서 십자선 쪽으로 뻗고, <b>그 방향으로 힘이 가해지며 길이가 크기</b>입니다. 격자 한 칸이 집중하중 10 kN, 분포하중 0.1 MPa입니다.</p>
+              <table>
+                <thead><tr><th>숫자 입력</th><th>뜻</th><th>예</th></tr></thead>
+                <tbody>
+                  <tr><td>숫자 하나</td><td>화살표 방향으로의 크기</td><td><code>250</code></td></tr>
+                  <tr><td><code>Fx,Fy</code> 또는 <code>qx,qy</code></td><td>가로·세로 성분</td><td><code>0,-100</code></td></tr>
+                  <tr><td><code>크기&lt;각도</code></td><td>크기와 방향</td><td><code>100&lt;270</code></td></tr>
+                  <tr><td>바로 <kbd>Enter</kbd></td><td>기본값: 집중하중 100 kN 아래로, 분포하중 1 MPa</td><td></td></tr>
+                </tbody>
+              </table>
+              <p>정한 뒤에도 오른쪽 목록에서 숫자로 고칠 수 있습니다. 분포하중과 지점은 변 전체를 덮는 옅은 띠와 화살표로 표시됩니다.</p>
+            </article>
+
+            <article id="m-mesh">
+              <h3>요소 크기와 큰 모델</h3>
+              <p>그리기 화면의 가는 격자 한 칸이 요소 하나입니다. 화면 아래 <b>요소 크기 h</b>에 길이를 넣거나 <b>분할 수</b>에 긴 변을 나눌 칸 수를 넣어 바꿉니다. ½과 ×2 단추는 요소를 절반·두 배 크기로 바꿉니다.</p>
+              <table>
+                <thead><tr><th>요소 수</th><th>계산 방식</th></tr></thead>
+                <tbody>
+                  <tr><td>2,500개까지</td><td>행렬을 직접 풉니다.</td></tr>
+                  <tr><td>2,500개 초과</td><td>다중격자 반복법으로 풉니다. ‘계산 완료’ 옆에 반복 횟수가 나옵니다.</td></tr>
+                  <tr><td>6,000개 초과</td><td>표준 AEM, 대각 스프링 AEM, Q4 기준을 동시에 풉니다.</td></tr>
+                  <tr><td>100,000개 초과</td><td>고칠 때마다 계산하지 않고, 걸릴 시간을 알려 준 뒤 <b>해석 실행</b>을 눌렀을 때 계산합니다.</td></tr>
+                  <tr><td>500,000개 초과</td><td>계산하지 않습니다. 요소를 키워 주세요.</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article id="m-results">
+              <h3>결과 보기</h3>
+              <ul>
+                <li><b>보기 방식</b> · ‘나란히’는 두 모델을 같은 확대 배율과 같은 색 범위로 그립니다. ‘겹쳐 보기’는 두 윤곽을 한 그림에 그리고 차이를 표시된 배율만큼 키웁니다. ‘차이’는 변형 전 형상 위에 두 모델의 차이만 색으로 보입니다.</li>
+                <li><b>하중 재생</b> · 하중을 0에서 100%까지 올리며 변형과 그래프가 함께 움직입니다. ‘변형 확대’로 변형을 키워 봅니다.</li>
+                <li><b>요소 누르기</b> · 그 요소의 변위·회전·응력이 ‘수치 비교’에 나오고, 그 요소를 지나는 단면 분포와 하중–응답 그래프가 그려집니다.</li>
+                <li><b>지점 반력</b> · 잡힌 요소마다 반력 화살표가 그려지고, 합은 ‘수치 비교’에 나옵니다.</li>
+              </ul>
+              <table>
+                <thead><tr><th>요소 색</th><th>뜻</th></tr></thead>
+                <tbody>
+                  <tr><td>변위 크기, ux, uy</td><td>요소 중심의 변위</td></tr>
+                  <tr><td>응력 σx, σy, τxy</td><td>요소에 작용하는 스프링 힘, 하중, 지점 반력으로 구한 요소 평균 응력. 주황은 인장(+), 파랑은 압축(−)</td></tr>
+                  <tr><td>von Mises, 주응력 σ1 · σ2</td><td>위 세 응력으로 계산한 값</td></tr>
+                  <tr><td>변형률 εx, εy</td><td>이웃한 요소 중심의 변위 차이로 구한 값</td></tr>
+                  <tr><td>Q4 기준과의 변위 차이</td><td>같은 자리의 Q4 변위와 얼마나 다른지</td></tr>
+                </tbody>
+              </table>
+              <p>응력의 색 범위는 모서리의 큰 값에 끌려가지 않도록 98% 분위수로 잡습니다.</p>
+            </article>
+
+            <article id="m-study">
+              <h3>격자 수렴과 저장</h3>
+              <ul>
+                <li><b>격자 수렴</b> · ‘수치 비교’ 아래의 <b>수렴 계산</b>을 누르면 지금 모델을 더 거친 격자와 더 촘촘한 격자로 다시 풀어, 요소 수에 따라 값이 어디로 모이는지 그래프와 표로 보여 줍니다. 값은 최대 변위, 선택한 요소 자리의 변위, 외력이 한 일, 횡·축 변형률 비 가운데 고릅니다.</li>
+                <li>거친 격자는 지금 요소의 정수배 크기 가운데 형상에 맞는 것을 쓰고, 촘촘한 격자는 요소를 절반씩 줄입니다(80,000개까지). 분할 수를 짝수나 10의 배수로 두면 격자가 바뀌어도 윤곽이 그대로입니다.</li>
+                <li><b>그림 저장</b> · 지금 보이는 결과 그림을 제목·색 범위와 함께 PNG 파일로 내려받습니다.</li>
+                <li><b>수치 저장 (CSV)</b> · 모든 요소의 위치, 변위, 회전, 응력을 세 해 모두 내려받습니다. 하중 100% 기준이며 엑셀에서 바로 열립니다.</li>
+              </ul>
+              <p class="tip">모델을 고치면 격자 수렴 결과는 지워집니다. 다시 눌러 계산하세요.</p>
+            </article>
+
+            <article id="m-poisson">
+              <h3>포아송 효과 확인하기</h3>
+              <p>‘자유 인장’ 예제를 열어 보세요. 가로로 당기면 실제 재료는 세로로 줄어듭니다.</p>
+              <ol class="steps">
+                <li><strong>수치로 보기</strong><span>‘수치 비교’의 <b>횡·축 변형률 비</b>가 표준 AEM은 0, 대각 스프링 AEM은 포아송비에 가깝게 나옵니다.</span></li>
+                <li><strong>윤곽으로 보기</strong><span><b>겹쳐 보기</b>에서는 대각 스프링 쪽만 위아래가 안으로 들어옵니다.</span></li>
+                <li><strong>색으로 보기</strong><span>요소 색을 <b>변형률 εy</b>로 바꾸면 표준 AEM은 색이 없고 대각 스프링 AEM은 줄어드는 쪽 색이 됩니다.</span></li>
+              </ol>
+              <p>‘횡·축 변형률 비’는 한 방향으로만 당기는 모델에서 포아송비와 비교할 수 있습니다. 전단이나 휨을 받는 모델에서는 ‘–’로 나옵니다.</p>
+            </article>
+
+            <article id="m-theory">
+              <h3>두 모델과 Q4 기준</h3>
+              <table>
+                <thead><tr><th></th><th>법선 스프링</th><th>전단 스프링</th><th>대각 스프링</th></tr></thead>
+                <tbody>
+                  <tr><td>표준 AEM</td><td>E</td><td>2G</td><td>없음</td></tr>
+                  <tr><td>대각 스프링 AEM</td><td>E/(1+ν)</td><td>E(1−3ν)/[2(1−ν²)]</td><td>k = νE/(1−ν²)·t, 대각선으로 이웃한 요소를 공유 꼭짓점에서 이음</td></tr>
+                </tbody>
+              </table>
+              <ul>
+                <li>표준 AEM은 법선 방향끼리 이어 주는 것이 없어 포아송 효과가 나타나지 않습니다.</li>
+                <li>대각 스프링 AEM은 정사각 요소에서 평면응력 탄성계수 C₁₁, C₁₂, C₆₆과 정확히 같아집니다. 계수는 원본 Python 해석기와 같고, 논문 예제의 변위를 그대로 재현합니다.</li>
+                <li><b>Q4 기준</b>은 같은 정사각형을 4절점 유한요소(평면응력)로 푼 결과이며 요소 중심에서 비교합니다. 같은 격자의 Q4도 정확해는 아니므로, 격자 수렴으로 세 결과가 가까워지는지 보세요.</li>
+                <li>AEM은 지점과 하중이 요소 중심에 걸려 Q4보다 반 요소만큼 안쪽에 있습니다. 이 차이는 요소가 작아지면 줄어듭니다.</li>
+              </ul>
+            </article>
+
+            <article id="m-keys">
+              <h3>단축키</h3>
+              <div class="key-grid">
+                <table>
+                  <thead><tr><th>그리기 · 조건</th><th>키</th></tr></thead>
+                  <tbody>
+                    <tr><td>선</td><td><kbd>L</kbd></td></tr><tr><td>호</td><td><kbd>A</kbd></td></tr><tr><td>사각형</td><td><kbd>R</kbd></td></tr><tr><td>원</td><td><kbd>C</kbd></td></tr>
+                    <tr><td>지점</td><td><kbd>S</kbd></td></tr><tr><td>분포하중</td><td><kbd>D</kbd></td></tr><tr><td>집중하중</td><td><kbd>F</kbd></td></tr>
+                  </tbody>
+                </table>
+                <table>
+                  <thead><tr><th>편집</th><th>키</th></tr></thead>
+                  <tbody>
+                    <tr><td>선택</td><td><kbd>V</kbd></td></tr><tr><td>지우기</td><td><kbd>E</kbd></td></tr><tr><td>이동</td><td><kbd>M</kbd></td></tr>
+                    <tr><td>복사</td><td><kbd>C</kbd> <kbd>O</kbd></td></tr><tr><td>회전</td><td><kbd>R</kbd> <kbd>O</kbd></td></tr><tr><td>대칭</td><td><kbd>M</kbd> <kbd>I</kbd></td></tr>
+                    <tr><td>되돌리기</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
+                  </tbody>
+                </table>
+                <table>
+                  <thead><tr><th>명령 · 화면</th><th>키</th></tr></thead>
+                  <tbody>
+                    <tr><td>명령 끝내기</td><td><kbd>Enter</kbd> <kbd>Esc</kbd></td></tr><tr><td>선 닫기 · 한 점 취소</td><td><kbd>C</kbd> · <kbd>U</kbd></td></tr>
+                    <tr><td>객체 스냅</td><td><kbd>F3</kbd></td></tr><tr><td>격자선 표시</td><td><kbd>F7</kbd></td></tr><tr><td>직교</td><td><kbd>F8</kbd></td></tr><tr><td>격자 스냅</td><td><kbd>F9</kbd></td></tr>
+                    <tr><td>전체 보기</td><td><kbd>Home</kbd></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>두 글자 단축키는 첫 글자를 누르고 곧바로 둘째 글자를 누릅니다.</p>
+            </article>
+
+            <article id="m-limits">
+              <h3>알아둘 점</h3>
+              <ul>
+                <li>곡선과 경사 변은 계단 모양이 되므로 그 근처의 응력은 거칩니다.</li>
+                <li>꺾인 모서리와 개구부 모서리에서는 대각 스프링의 짝 일부가 없어 그 자리의 포아송 효과가 약해집니다.</li>
+                <li>중심이 형상 안에 있는 요소만 남습니다. 꼭짓점 하나로만 닿는 두 요소는 잇지 않고, 면으로 이어지지 않은 조각은 가장 큰 것만 남깁니다.</li>
+                <li>회전만 고정한 지점은 Q4 절점에 대응하는 것이 없어 Q4 기준이 빠질 수 있습니다.</li>
+                <li>캐드와 다른 점: 도구는 끝낸 뒤에도 켜져 있어 이어서 그릴 수 있습니다. 선택은 한 번에 하나이며, 자르기·연장·간격띄우기는 없습니다.</li>
+              </ul>
+              <p class="scope">적용 범위: 균질·등방성 재료, 미소변형 선형탄성, 평면응력, 정사각 요소, 0 ≤ ν &lt; 1/3, 요소 500,000개 이하. 균열·파단·접촉·동적 응답은 계산하지 않습니다.</p>
+            </article>
+          </section>
+
+          <section class="guide-part" id="paper">
+            <div class="part-head"><h2>논문 예제</h2><a class="button secondary small" href="paper.html">논문 예제 열기</a></div>
+            <p class="lead">논문과 매뉴얼(AEM_2D_User_Manual_KO)의 예제를 원본 Python 해석기의 결과로 재생하고, 격자별 오차와 수렴을 비교합니다.</p>
+
+            <article id="p-start">
+              <h3>무엇을 보여 주나</h3>
+              <table>
+                <thead><tr><th>사례</th><th>조건</th><th>포아송 효과가 나타나는 곳</th></tr></thead>
+                <tbody>
+                  <tr><td>구속 일축재하 패널</td><td>왼쪽과 상·하단 구속, 오른쪽 인장</td><td>세로로 줄어들 수 없어 <b>상·하단 수직 반력</b>으로 나타납니다.</td></tr>
+                  <tr><td>횡력 벽체</td><td>밑면 고정, 오른쪽 변에 횡력</td><td>두 모델의 <b>수평 변위</b>가 달라집니다.</td></tr>
+                  <tr><td>자유 인장 (보조 예제)</td><td>구속 패널에서 상·하단 구속을 푼 것</td><td>가로로 늘면서 <b>세로로 줄어드는 모습</b>이 그대로 보입니다.</td></tr>
+                </tbody>
+              </table>
+              <p>화면은 위에서부터 <b>변형 시뮬레이션</b>, <b>격자별 해석 결과 비교</b>, <b>데이터 테이블</b> 순서입니다. 메뉴 아래의 ‘이 화면에서 바로 가기’로 옮겨 다닙니다.</p>
+            </article>
+
+            <article id="p-sim">
+              <h3>시뮬레이션 보기</h3>
+              <ul>
+                <li><b>재생</b> · 각 프레임은 최종 변위와 회전에 현재 하중 비율을 곱해 그립니다. 타임라인을 직접 움직여도 됩니다.</li>
+                <li><b>보기</b> · ‘표준·대각 비교’는 두 모델을, ‘자유·구속 비교’는 같은 모델의 자유 인장과 구속 패널을 나란히 재생합니다. ‘단일 모델’은 한 모델만 봅니다.</li>
+                <li><b>하중과 반력 표시</b> · 주황 띠와 화살표는 오른쪽 변 전체에 고르게 작용하는 분포하중입니다. 구속 패널의 푸른 띠와 화살표는 윗변·아랫변의 요소마다 생기는 수직 반력이며, 잘 보이도록 하중 화살표보다 3배 큰 축척으로 그립니다. 표준 모델에는 이 반력이 생기지 않습니다.</li>
+                <li><b>요소 선택</b> · 요소를 누르면 이웃 요소와의 연결면을 확대해 스프링의 움직임과 수치를 보여 줍니다. ‘스프링 힘’을 켜고 접점을 고르면 현재 하중 단계의 힘이 나옵니다.</li>
+                <li><b>요소 색</b> · σx, σy, τxy로 바꾸면 요소 평균 응력을 봅니다. 주황은 인장, 파랑은 압축입니다.</li>
+                <li><b>재생 격자</b> · 10 × 10부터 논문의 80 × 80까지 고를 수 있습니다. 요소가 몇 픽셀 크기로 작아지면 스프링 선은 그리지 않고 색만 보여 줍니다.</li>
+              </ul>
+              <p>격자 아래의 반력 합은 지지된 변 전체의 합이며, 부호는 좌표축(+x 오른쪽, +y 위)을 따릅니다.</p>
+            </article>
+
+            <article id="p-graphs">
+              <h3>그래프 읽기</h3>
+              <table>
+                <thead><tr><th>그래프</th><th>나오는 곳</th><th>읽는 법</th></tr></thead>
+                <tbody>
+                  <tr><td>하중–변위</td><td>횡력 벽체</td><td>세로축은 우측 상단 요소 중심의 수평 변위입니다. 점선은 Q4 기준값(Richardson 외삽, 우측 상단 꼭짓점)입니다.</td></tr>
+                  <tr><td>하중–반력</td><td>구속 패널</td><td>가로축은 외력 합, 세로축은 상단 수직 반력입니다. 점선은 정확해 ν·P이며, 대각 스프링 모델의 선이 점선에 가까울수록 포아송 효과를 잘 재현한 것입니다.</td></tr>
+                  <tr><td>유효 포아송비</td><td>자유 인장</td><td>−εy/εx가 격자를 조밀하게 할수록 입력 포아송비에 가까워지는 것을 보여 줍니다.</td></tr>
+                  <tr><td>선 끝 확대</td><td>선 끝이 서로 가까울 때</td><td>선 끝을 따라가며 크게 보여 줍니다. 배율이 고정이라 재생하는 동안 선 사이가 벌어지는 것이 보입니다.</td></tr>
+                  <tr><td>스프링 강성과 포아송비</td><td>시뮬레이션 아래</td><td>두 모델이 스프링에 주는 강성과, 대각 스프링 모델의 적용 범위(0 &lt; ν &lt; 1/3)를 보여 줍니다.</td></tr>
+                </tbody>
+              </table>
+              <p>‘단일 모델’ 보기에서는 10 × 10부터 80 × 80까지 모든 재생 격자의 선을 한 그래프에 함께 그립니다. 논문의 160 × 160 벽체는 재생하지 않고, 그 변위와 오차를 하중–변위 그래프와 아래 표에서 볼 수 있습니다.</p>
+            </article>
+
+            <article id="p-metrics">
+              <h3>지표와 평가 위치</h3>
+              <table>
+                <thead><tr><th>지표</th><th>사례</th><th>뜻</th><th>목표</th></tr></thead>
+                <tbody>
+                  <tr><td><code>e_x[%]</code></td><td>패널</td><td>축변형률의 부호 있는 상대오차</td><td>0%</td></tr>
+                  <tr><td><code>R_y</code></td><td>패널</td><td>횡반력비. <code>1−R_y</code>는 그 부족분</td><td>1</td></tr>
+                  <tr><td><code>residual</code></td><td>패널</td><td>구속 자유도를 제외한 상대 평형 잔차</td><td>0</td></tr>
+                  <tr><td>Q4 대비 오차</td><td>벽체</td><td>외삽한 Q4 기준 변위와의 차이. 음수는 기준보다 작은 변위</td><td>0%</td></tr>
+                  <tr><td><code>matched_pct</code></td><td>벽체</td><td>AEM 중심과 Q4의 같은 중심에서의 차이(동일 위치 보조 비교)</td><td>0%</td></tr>
+                </tbody>
+              </table>
+              <ul>
+                <li>벽체에서 AEM 변위는 우측 상단 <b>요소 중심</b>, Q4 기준은 우측 상단 <b>꼭짓점</b>에서 평가합니다.</li>
+                <li>Q4 기준은 Richardson 외삽값이며, 외삽에 실패하면 가장 세밀한 격자의 값입니다.</li>
+                <li><code>total_pct = matched_pct + position_pp</code>입니다. 이 보조 비교의 분모(가장 세밀한 Q4 꼭짓점 변위)는 논문 Table 3의 외삽 기준과 다릅니다.</li>
+              </ul>
+            </article>
+
+            <article id="p-check">
+              <h3>확인값</h3>
+              <p>계산이 맞게 되었는지는 다음 값으로 확인합니다. 논문 예제 화면에서 같은 포아송비와 격자를 고르면 같은 값이 나옵니다.</p>
+              <table>
+                <thead><tr><th>사례</th><th>조건</th><th>값</th></tr></thead>
+                <tbody>
+                  <tr><td>패널</td><td>대각 스프링 AEM, ν = 0.30, n = 80</td><td>축변형률 오차 약 +0.380%, 횡반력비 약 0.9911</td></tr>
+                  <tr><td>벽체</td><td>대각 스프링 AEM, ν = 0.20, n = 160</td><td>외삽 Q4 기준 대비 약 −1.044%. 동일 위치 보조 비교는 꼭짓점 기준 −1.037%, 동일 위치 기준 −0.708%</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article id="p-run">
+              <h3>직접 계산하기</h3>
+              <p><b>데스크톱 앱</b>에서는 Python 해석기가 함께 들어 있어 화면에서 바로 계산합니다.</p>
+              <ol class="steps">
+                <li><strong>조건 고르기</strong><span>메뉴 아래의 ‘해석 실행’에서 패널 또는 벽체와 ‘빠른 실행’을 고릅니다.</span></li>
+                <li><strong>계산하기</strong><span>재생할 격자를 고르고 ‘해석 실행’을 누릅니다. 진행 중에 중단할 수 있습니다.</span></li>
+                <li><strong>결과 보기</strong><span>계산한 결과가 바로 열립니다. 끝난 결과는 ‘최근 해석’에서 다시 볼 수 있습니다.</span></li>
+              </ol>
+              <p><b>브라우저로 볼 때</b>는 입력 파일을 만들어 Python으로 직접 실행한 뒤 결과를 불러옵니다.</p>
+              <ol class="steps">
+                <li><strong>입력 만들기</strong><span>‘해석 입력 만들기’에서 조건을 정하고 TXT를 내려받아 해석기의 <code>inputs</code> 폴더에 넣습니다.</span></li>
+                <li><strong>Python으로 실행</strong><span><code>python run_aem2d.py inputs/my_wall.txt</code><br>결과는 <code>outputs</code> 폴더의 <code>*_results.txt</code>에 저장됩니다.</span></li>
+                <li><strong>결과 불러오기</strong><span><code>*_results.txt</code>를 ‘격자별 해석 결과 비교’의 파일 칸에 놓습니다.</span></li>
+              </ol>
+              <ul>
+                <li>numpy와 scipy가 없으면 먼저 <code>python -m pip install -r requirements.txt</code>를 실행합니다.</li>
+                <li>출력 경로를 직접 정하려면 입력 파일 뒤에 한 칸 띄워 적습니다. 예: <code>python run_aem2d.py inputs/panel_paper.txt outputs/my_panel.txt</code></li>
+                <li>같은 이름의 결과가 이미 있으면 실행이 멈춥니다. 새 이름을 쓰거나, 기존 결과를 바꿀 때만 <code>--overwrite</code>를 붙입니다.</li>
+                <li>입력 TXT는 UTF-8로 저장합니다. 한 줄에 <code>이름 = 값</code> 한 쌍을 적고, 쉼표로 여러 값을 구분하며, <code>#</code> 뒤는 주석입니다. 하중 위치와 구속 형태는 입력으로 바꿀 수 없습니다.</li>
+                <li>내 계산을 <b>재생</b>하려면 시뮬레이션 아래 ‘내 계산 결과를 재생하는 방법’의 내보내기 스크립트로 변위장 JSON을 만들어 ‘변위장 JSON 열기’로 불러옵니다.</li>
+              </ul>
+            </article>
+
+            <article id="p-trouble">
+              <h3>오류가 나면</h3>
+              <table>
+                <thead><tr><th>증상</th><th>해결</th></tr></thead>
+                <tbody>
+                  <tr><td>패키지 오류</td><td>위의 설치 명령(<code>pip install -r requirements.txt</code>)부터 확인합니다.</td></tr>
+                  <tr><td>입력 오류</td><td>표시된 행과 항목을 고치거나 예제 원본을 다시 복사합니다.</td></tr>
+                  <tr><td>결과 파일이 이미 있음</td><td>새 이름을 쓰거나 <code>--overwrite</code>를 붙입니다.</td></tr>
+                  <tr><td>벽체 계산이 오래 걸림</td><td>‘빠른 실행’ 설정으로 먼저 실행을 확인합니다.</td></tr>
+                  <tr><td>재생 화면 위에 안내가 뜸</td><td>재생 중인 변위장과 차트의 결과 TXT가 서로 다른 조건입니다. 같은 조건의 파일을 여세요.</td></tr>
+                </tbody>
+              </table>
+              <p class="scope">적용 범위: 균질·등방성 재료, 미소변형 선형탄성, 평면응력, 정사각 격자, 0 &lt; ν &lt; 1/3. 균열·파단·접촉·동적 응답은 계산하지 않습니다.</p>
+            </article>
+          </section>
+        </div>
+      </div>
+      <footer><span><strong>AEM</strong>studio <span class="footer-divider">/</span> 사용 가이드</span><span>선형탄성 평면응력 · 정사각 요소</span></footer>
+    </main>
+  </div>
+  <script type="module" src="guide.js"></script>
+</body>
+</html>

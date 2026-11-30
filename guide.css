@@ -1,0 +1,86 @@
+/* The guide: a contents column that stays in view and one readable column of text. */
+.guide-head { padding: clamp(26px, 3.4vw, 48px) 0 clamp(20px, 2.4vw, 32px); border-bottom: 1px solid var(--line); }
+.guide-head h1 { margin: 0; font-size: clamp(1.9rem, 3.2vw, 2.7rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.2; }
+.guide-head p { margin: 12px 0 0; max-width: 40em; font-size: 1rem; line-height: 1.8; color: var(--ink-2); }
+.guide-page a { color: var(--accent-text); text-underline-offset: 3px; }
+.guide-page .masthead a, .guide-page a.button { color: inherit; }
+
+.guide-layout { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+.guide-toc { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding: 26px 0 24px; font-size: .875rem; scrollbar-width: thin; }
+.guide-toc p { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-weight: 800; color: var(--ink); }
+.guide-toc p::before { content: ''; width: 7px; height: 7px; background: var(--accent); }
+.guide-toc ol { list-style: none; margin: 0 0 22px; padding: 0; border-left: 1px solid var(--line); }
+.guide-toc a { display: block; margin-left: -1px; padding: 5px 0 5px 15px; border-left: 2px solid transparent; color: var(--ink-2); text-decoration: none; line-height: 1.5; }
+.guide-toc a:hover { color: var(--ink); background: #dededa; }
+.guide-toc a.current { border-left-color: var(--accent); color: var(--ink); font-weight: 700; }
+
+.guide-body { min-width: 0; max-width: 54rem; padding-bottom: 24px; }
+.guide-part + .guide-part { margin-top: clamp(40px, 5vw, 72px); border-top: 3px solid var(--ink); }
+.part-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: clamp(24px, 3vw, 40px); }
+.part-head h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(1.45rem, 2.2vw, 1.9rem); font-weight: 800; letter-spacing: -.04em; }
+.part-head h2::before { content: ''; flex: none; width: 10px; height: 10px; background: var(--accent); }
+.guide-part, .guide-body article { scroll-margin-top: 0; }   /* the page already keeps clear of the masthead */
+.lead { margin: 12px 0 0; max-width: 42em; font-size: 1rem; line-height: 1.85; color: var(--ink-2); }
+
+.guide-body article { margin-top: clamp(26px, 3vw, 40px); padding-top: clamp(20px, 2.4vw, 30px); border-top: 1px solid var(--line); }
+.guide-body h3 { margin: 0 0 14px; font-size: 1.2rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.4; }
+.guide-body p, .guide-body li { font-size: .9375rem; line-height: 1.85; color: var(--ink-2); }
+.guide-body p { margin: 14px 0 0; max-width: 46em; }
+.guide-body ul { margin: 14px 0 0; padding-left: 1.15em; max-width: 46em; }
+.guide-body li + li { margin-top: 7px; }
+.guide-body li::marker { color: var(--accent-text); }
+.guide-body b, .guide-body strong { color: var(--ink); font-weight: 700; }
+
+/* Tables: the row label on the left, plain rules, text that wraps. */
+.guide-body table { width: 100%; margin-top: 16px; border-collapse: collapse; white-space: normal; background: var(--raised); border: 1px solid var(--line); }
+.guide-body th, .guide-body td { text-align: left; vertical-align: top; padding: 10px 14px; font-size: .875rem; line-height: 1.7; }
+.guide-body th { font-size: .8125rem; font-weight: 700; color: var(--ink); background: var(--panel); border-top: 0; border-bottom: 1px solid var(--ink); }
+.guide-body td { color: var(--ink-2); border-bottom: 1px solid var(--line-soft); }
+.guide-body tr:last-child td { border-bottom: 0; }
+.guide-body td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.guide-body table + p, .guide-body table + ul { margin-top: 16px; }
+
+kbd {
+  display: inline-block; min-width: 1.7em; padding: 0 6px; margin: 0 1px;
+  font: 600 .8125rem/1.65 'DM Sans', 'Noto Sans KR', sans-serif; text-align: center; white-space: nowrap;
+  color: var(--ink); background: var(--raised); border: 1px solid var(--ink-2); border-bottom-width: 2px;
+}
+.guide-body td kbd { background: #fff; }
+.guide-body code { padding: 1px 6px; font-size: .875em; color: var(--ink); background: var(--raised); border: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.guide-body td code { background: #fff; }
+
+/* Steps that follow one another. */
+.steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 0; padding: 0; max-width: none; border: 1px solid var(--line); background: var(--raised); }
+.guide-body .steps li { counter-increment: step; margin: 0; padding: 16px 18px 18px; border-right: 1px solid var(--line); line-height: 1.75; }
+.guide-body .steps li:last-child { border-right: 0; }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; margin-bottom: 10px; font-weight: 800; font-size: .875rem; color: var(--white); background: var(--ink); }
+.steps strong { display: block; margin-bottom: 4px; font-size: .9375rem; }
+.steps span { display: block; font-size: .875rem; }
+
+.tip { padding: 12px 16px; background: var(--accent-wash); border-left: 3px solid var(--accent); }
+.guide-body .tip { color: #5f2204; max-width: none; }
+.guide-body .scope { padding: 12px 16px; max-width: none; font-size: .8125rem; background: var(--raised); border-left: 3px solid var(--ink); }
+.key-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.key-grid td:last-child { text-align: right; white-space: nowrap; }
+.key-grid th:last-child { text-align: right; }
+.key-grid td:first-child { font-weight: 500; color: var(--ink-2); }
+
+@media (max-width: 980px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .guide-toc { position: static; max-height: none; padding: 18px 0 4px; border-bottom: 1px solid var(--line); }
+  .guide-toc ol { columns: 2; column-gap: 20px; border-left: 0; }
+  .guide-toc a { padding-left: 0; border-left: 0; }
+  .guide-toc a.current { font-weight: 500; color: var(--ink-2); }
+  .guide-body { max-width: none; }
+  .guide-part, .guide-body article { scroll-margin-top: 44px; }   /* the masthead is two rows tall here */
+}
+@media (max-width: 640px) {
+  .steps, .key-grid { grid-template-columns: minmax(0, 1fr); }
+  .guide-body .steps li { border-right: 0; border-bottom: 1px solid var(--line); }
+  .guide-body .steps li:last-child { border-bottom: 0; }
+  .guide-toc ol { columns: 1; }
+  .guide-body td:first-child { white-space: normal; }
+  .guide-body th, .guide-body td { padding: 9px 10px; }
+  /* Three-column tables stack their last column under the second on a phone. */
+  .guide-body table { table-layout: auto; }
+}

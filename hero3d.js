@@ -21,12 +21,16 @@ const CYCLE = [2.4, 1.0, 1.4, .7];   // seconds: load, hold, unload, rest
 
 const canvas = document.getElementById('hero-canvas');
 const out = name => document.querySelector('[data-hero="' + name + '"]');
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let data = null, sceneIndex = 0, scene = null;
 let yaw = -.52, pitch = .3, restYaw = -.52, lastTouch = -1e9;
 let visible = true, frame = 0, started = performance.now(), shownLoad = '';
 let swaying = false, swayStart = 0;
+// The picture moves by itself (load cycle and a slow sway) until the pause
+// button stops it. The owner of the site wants it to move also where the
+// system asks for reduced motion, so that setting is not followed here; the
+// button is the way to stop it.
+let paused = false, pausedAt = 0;
 
 // ----- Scene data -----
 function buildScene() {
@@ -54,7 +58,6 @@ function buildScene() {
 // Load step 0..1 at time t [s]: load, hold, unload, rest.
 function loadStep(t) {
   if (!scene.dofs) return 0;
-  if (reduceMotion.matches) return 1;
   const [up, hold, down, rest] = CYCLE;
   const s = t % (up + hold + down + rest);
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -237,9 +240,10 @@ function draw(now) {
   ctx.clearRect(0, 0, w, h);
   ctx.lineJoin = 'round'; ctx.lineWidth = 1;
 
+  if (paused) now = pausedAt;                        // a still picture of the moment it was stopped
   const t = (now - started) / 1000;
   // Left alone, the model sways slowly about the angle it was left at.
-  if (!reduceMotion.matches && now - lastTouch > 2600) {
+  if (now - lastTouch > 2600) {
     if (!swaying) { swaying = true; swayStart = now; }
     yaw = restYaw + .14 * Math.sin((now - swayStart) / 1000 * .42);
   } else swaying = false;
@@ -299,12 +303,27 @@ function draw(now) {
   }
   for (const side of sides) if (!side.behind) side.paint(false);
 
-  // Applied load: arrows on the right edge that grow with the load step.
+  // Applied load: it acts on every block of the right edge. A faint band along
+  // the whole edge with an arrow per block, both growing with the load step.
   if (step > .02) {
+    const loaded = blocks.filter(block => block.i === n - 1).sort((a, b) => a.j - b.j);
+    const reach = .16 + .5 * step, near = [], far = [];
+    const through = (block, offset) => {
+      const x = block.centre[0] + dx / 2 + .06, y = block.centre[1] + offset;
+      near.push(view.project([x, y, 0])); far.push(view.project([x + reach, y, 0]));
+    };
+    through(loaded[0], -dy / 2);
+    for (const block of loaded) through(block, 0);
+    through(loaded[loaded.length - 1], dy / 2);
+    ctx.beginPath();
+    [...near, ...far.reverse()].forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath(); ctx.fillStyle = 'rgba(' + ACCENT.join(',') + ',.16)'; ctx.fill();
+    ctx.beginPath();
+    far.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.strokeStyle = 'rgba(' + ACCENT.join(',') + ',.7)'; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.strokeStyle = ctx.fillStyle = 'rgb(' + ACCENT.join(',') + ')';
     ctx.lineWidth = 2;
-    for (const block of blocks) {
-      if (block.i !== n - 1 || block.j % 2) continue;
+    for (const block of loaded) {
       const x = block.centre[0] + dx / 2 + .06, y = block.centre[1];
       const from = view.project([x, y, 0]), to = view.project([x + .16 + .5 * step, y, 0]);
       const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -323,7 +342,7 @@ function draw(now) {
 function loop(now) {
   frame = 0;
   draw(now);
-  if (visible && !document.hidden && !reduceMotion.matches) frame = requestAnimationFrame(loop);
+  if (visible && !document.hidden && !paused) frame = requestAnimationFrame(loop);
 }
 const wake = () => { if (!frame) frame = requestAnimationFrame(loop); };
 
@@ -362,7 +381,18 @@ document.getElementById('hero-next').addEventListener('click', () => show(1));
 new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; if (visible) wake(); }).observe(canvas);
 new ResizeObserver(wake).observe(canvas);
 document.addEventListener('visibilitychange', wake);
-reduceMotion.addEventListener('change', wake);
+
+const pauseButton = document.getElementById('hero-pause');
+pauseButton?.addEventListener('click', () => {
+  paused = !paused;
+  if (paused) pausedAt = performance.now();
+  else { const waited = performance.now() - pausedAt; started += waited; swayStart += waited; }   // go on where it stopped
+  pauseButton.setAttribute('aria-pressed', String(paused));
+  pauseButton.setAttribute('aria-label', paused ? '미리보기 다시 움직이기' : '미리보기 멈추기');
+  pauseButton.title = paused ? '다시 움직이기' : '멈추기';
+  pauseButton.classList.toggle('is-paused', paused);
+  wake();
+});
 
 buildScene();
 wake();

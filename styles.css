@@ -96,6 +96,10 @@ svg text { font-family: 'DM Sans', 'Noto Sans KR', sans-serif; }
   font-size: .875rem; font-weight: 500; white-space: nowrap;
 }
 .nav-item:hover { color: var(--ink); background: #dededa; }
+a.nav-item { text-decoration: none; }
+/* The other page, and the name of this one, before the section links. */
+.nav-page { border-right: 1px solid var(--line); }
+.nav-page-current { display: flex; align-items: center; padding: 0 clamp(10px, 1.25vw, 20px); border-right: 1px solid var(--line); font-size: .875rem; font-weight: 800; white-space: nowrap; }
 .nav-item.active { color: var(--ink); font-weight: 700; }
 .nav-item.active::before { content: ''; width: 7px; height: 7px; margin-right: 8px; background: var(--accent); }
 .masthead-right { display: flex; align-items: center; gap: 16px; padding: 0 clamp(12px, 1.6vw, 22px); border-left: 1px solid var(--line); }
@@ -105,7 +109,21 @@ svg text { font-family: 'DM Sans', 'Noto Sans KR', sans-serif; }
   width: 32px; height: 32px; display: inline-grid; place-items: center;
   background: transparent; border: 1px solid var(--line); color: var(--ink); font-size: 17px;
 }
+a.icon-button, a.button { text-decoration: none; }
 .icon-button:hover { background: var(--ink); border-color: var(--ink); color: var(--white); }
+
+/* Section links of the paper-examples page: a second, quieter row under the
+   masthead, so the masthead itself reads the same on both pages. */
+.subnav {
+  position: sticky; top: var(--masthead); z-index: 19;
+  width: min(var(--sheet), 100% - 2 * var(--gutter)); margin: 0 auto; height: 42px;
+  display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none;
+  background: var(--panel); border: 1px solid var(--line); border-top: 0;
+}
+.subnav::-webkit-scrollbar { display: none; }
+.subnav-label { display: flex; align-items: center; padding: 0 clamp(12px, 1.6vw, 22px); border-right: 1px solid var(--line); font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.subnav .nav-item { font-size: .8125rem; }
+html:has(.subnav) { scroll-padding-top: calc(var(--masthead) + 42px + 14px); }
 
 /* ----- Sheet frame ----- */
 /* The frame is as wide as the content, so its lines meet the section lines. */
@@ -146,8 +164,10 @@ main { padding: 0 var(--pad); }
 #hero-spec dd { margin: 0; text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hero-step { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
 .hero-step span { margin-right: auto; font-size: .75rem; color: var(--muted); }
+#hero-pause .play-mark, #hero-pause.is-paused .pause-mark { display: none; }
+#hero-pause.is-paused .play-mark { display: inline; }
 .hero-cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.hero-cases > button {
+.hero-cases > :is(button, a) {
   position: relative;
   display: flex; align-items: center; gap: 14px;
   padding: clamp(14px, 1.7cqw, 24px) var(--pad);
@@ -155,8 +175,9 @@ main { padding: 0 var(--pad); }
   font-size: .9375rem; font-weight: 700; line-height: 1.45; color: var(--ink);
   border-right: 1px solid var(--line); border-radius: 0;
 }
-.hero-cases > button:last-child { border-right: 0; }
-.hero-cases > button:hover { background: var(--panel); }
+.hero-cases > a { text-decoration: none; }
+.hero-cases > :is(button, a):last-child { border-right: 0; }
+.hero-cases > :is(button, a):hover { background: var(--panel); }
 .hero-cases small { display: block; margin-top: 2px; font-size: .75rem; font-weight: 400; color: var(--muted); }
 .hero-cases > .selected::after { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: var(--accent); }
 .case-icon { flex: none; width: 40px; height: 40px; fill: none; stroke-width: 1.5; stroke-linecap: square; }
@@ -336,6 +357,9 @@ tr:last-child td { border-bottom: none; }
 footer { margin-top: clamp(34px, 4vw, 56px); padding: 22px 0 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); gap: 15px; }
 footer strong { font-family: var(--display); font-stretch: 125%; font-weight: 800; color: var(--ink); }
 .footer-divider { margin: 0 12px; color: var(--line); }
+.home-page footer { margin-top: 0; border-top: 0; }
+/* The paper page starts with the playback; the frame's side rules run up to the menu. */
+.paper-page main { display: flow-root; }
 
 /* ----- Notices, dialogs ----- */
 .notice { background: var(--accent-wash); border: 1px solid #f0b79d; color: #7c2a06; font-size: .8125rem; line-height: 1.8; padding: 13px 17px; margin: 18px 0; }
@@ -433,8 +457,8 @@ dialog::backdrop { background: #15151599; }
   .hero-step { margin: 0; padding: 0; border: 0; flex: 0 0 auto; }
   .hero-step span { display: none; }
   .hero-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-cases > button:nth-child(2n) { border-right: 0; }
-  .hero-cases > button:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .hero-cases > :is(button, a):nth-child(2n) { border-right: 0; }
+  .hero-cases > :is(button, a):nth-child(n+3) { border-top: 1px solid var(--line); }
   .heading-actions .button { padding: 10px 12px; }
   .chart-tools select { max-width: 125px; }
   .chart-bottom { align-items: flex-start; }
@@ -475,8 +499,8 @@ dialog::backdrop { background: #15151599; }
 }
 @media (max-width: 560px) {
   .hero-cases { grid-template-columns: minmax(0, 1fr); }
-  .hero-cases > button { border-right: 0; }
-  .hero-cases > button:nth-child(n+2) { border-top: 1px solid var(--line); }
+  .hero-cases > :is(button, a) { border-right: 0; }
+  .hero-cases > :is(button, a):nth-child(n+2) { border-top: 1px solid var(--line); }
   .block-head { align-items: flex-start; }
   .heading-actions { width: 100%; }
   .heading-actions .button { flex: 1; padding: 11px; }

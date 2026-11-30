@@ -205,10 +205,10 @@ $('#dataset-select').addEventListener('change',e=>{if(e.target.value!=='custom')
 // The case cells of the first screen: show that case, then go to the simulation.
 const toSection=id=>document.getElementById(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 $$('.case-nav').forEach(b=>b.addEventListener('click',async()=>{await loadExample(b.dataset.case);toSection('field-source')}));
-$('#hero-start').addEventListener('click',()=>toSection('field-source'));
-$('#hero-compare').addEventListener('click',()=>toSection('report-heading'));
+$('#hero-start')?.addEventListener('click',()=>toSection('field-source'));
+$('#hero-compare')?.addEventListener('click',()=>toSection('report-heading'));
 // Free tension is a case of the simulation only (no result file), so it is chosen there.
-$('#hero-free').addEventListener('click',()=>{$('#simulation [data-case-key="free"]')?.click();toSection('field-source')});
+$('#hero-free')?.addEventListener('click',()=>{$('#simulation [data-case-key="free"]')?.click();toSection('field-source')});
 for(const model of Object.keys(models))$(`#${model}-toggle`).addEventListener('change',e=>{state.enabled[model]=e.target.checked;renderMetrics();renderChart();renderSecondary();renderTable()});
 $('#log-toggle').addEventListener('change',renderChart);
 $('#mesh-select').addEventListener('change',e=>{state.mesh=e.target.value;renderMetrics();renderChart();renderSecondary();renderTable()});
@@ -277,8 +277,7 @@ $('#drop-zone').addEventListener('dragover',e=>{e.preventDefault();$('#drop-zone
 $('#drop-zone').addEventListener('dragleave',()=>$('#drop-zone').classList.remove('dragover'));
 $('#drop-zone').addEventListener('drop',e=>{e.preventDefault();$('#drop-zone').classList.remove('dragover');importFile(e.dataTransfer.files[0])});
 
-const guide=()=>$('#guide-dialog').showModal();
-$('#help-top').addEventListener('click',guide);$('#reading-more').addEventListener('click',guide);
+// The guide is a page of its own (guide.html); the ? and the note link go there.
 function openInput(preset){
   const dialog=$('#input-dialog');
   if(dialog.open)return;
@@ -304,7 +303,6 @@ const sections={simulation:'field-source',overview:'report-heading',table:'data-
 $$('[data-nav]').forEach(button=>button.addEventListener('click',()=>{
   const destination=button.dataset.nav;
   if(destination==='input')return openInput();
-  if(destination==='guide')return guide();
   $('[data-nav].active')?.classList.remove('active');
   button.classList.add('active');
   document.getElementById(sections[destination]).scrollIntoView({
@@ -471,9 +469,8 @@ async function connectApp(){
   $('.local-tag').lastChild.textContent=ready?' 데스크톱 해석기 연결됨':' 해석기 준비 안 됨';
   $('.local-tag').title=`Python ${solver.python} · numpy ${solver.numpy||'없음'} · scipy ${solver.scipy||'없음'}`;
   if(ready){
-    $('#hero-run').hidden=false;
-    $('#hero-start').classList.replace('primary','secondary');
-    $('#hero-run').addEventListener('click',()=>openInput('quick'));
+    const heroRun=$('#hero-run');            // only where the page has the cover
+    if(heroRun){heroRun.hidden=false;$('#hero-start').classList.replace('primary','secondary');heroRun.addEventListener('click',()=>openInput('quick'))}
   }
   connectHistory({api,openRun:job=>openFinishedAnalysis(job,true),newRun:()=>openInput('quick')});
   updateRunOptions();
@@ -481,8 +478,17 @@ async function connectApp(){
   setInterval(()=>fetch('api/ping',{method:'POST'}).catch(()=>{}),5000);
   addEventListener('pagehide',()=>navigator.sendBeacon('api/bye'));
   if(appInfo.job){runJob=appInfo.job;showRun(runJob);followRun(runJob.id)}
+  // The app window opens this page with #run or #history from its menu.
+  const fromMenu=()=>{
+    const action=location.hash;
+    if(action!=='#run'&&action!=='#history')return;
+    history.replaceState(null,'',location.pathname);
+    if(action==='#run'){if(ready)openInput('quick')}else $('#history-open').click();
+  };
+  addEventListener('hashchange',fromMenu);fromMenu();
 }
 connectApp();
 
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.report)renderChart()},100)});
-loadExample('wall');
+// The home page links to the comparison below the playback with #overview.
+loadExample('wall').then(()=>{if(location.hash==='#overview')document.getElementById('report-heading').scrollIntoView({block:'start'})});

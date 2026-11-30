@@ -28,11 +28,10 @@
 //                 applied above it, over the section
 import {springStiffness} from './spring-model.js';
 
-// field: {n, width, height, thickness, elasticModulus, nu, model, caseType,
-// springsPerFace, dofs, tractionPa}. Returns a Float64Array of
-// [sigma_x, sigma_y, tau_xy] per element in Pa at full load.
-export function elementStresses(field) {
-  const {n, width, height, thickness, springsPerFace: count, dofs, caseType} = field;
+// What the springs do to each element at full load: the force sums (sumX, sumY)
+// and the moments of force times position that make up the stress.
+function springSums(field) {
+  const {n, width, height, springsPerFace: count, dofs} = field;
   const dx = width / n, dy = height / n, hx = dx / 2, hy = dy / 2;
   const stiffness = springStiffness(field);
   const size = n * n;
@@ -73,6 +72,16 @@ export function elementStresses(field) {
     }
   }
 
+  return {xx, yy, xy, sumX, sumY};
+}
+
+// field: {n, width, height, thickness, elasticModulus, nu, model, caseType,
+// springsPerFace, dofs, tractionPa}. Returns a Float64Array of
+// [sigma_x, sigma_y, tau_xy] per element in Pa at full load.
+export function elementStresses(field) {
+  const {n, width, height, thickness, caseType} = field;
+  const dx = width / n, dy = height / n, hx = dx / 2, hy = dy / 2, size = n * n;
+  const {xx, yy, xy, sumX, sumY} = springSums(field);
   // Applied load and support reactions. The springs leave a force (sumX, sumY)
   // on an element; load and reaction together are its opposite.
   const load = field.tractionPa * thickness * dy;
@@ -92,6 +101,26 @@ export function elementStresses(field) {
   const volume = dx * dy * thickness, values = new Float64Array(3 * size);
   for (let cell = 0; cell < size; cell++) {
     values[3*cell] = xx[cell] / volume; values[3*cell+1] = yy[cell] / volume; values[3*cell+2] = xy[cell] / volume;
+  }
+  return values;
+}
+
+// Support reaction on each element at full load, [rx, ry] per element in N:
+// the force the support puts on the element (+x right, +y up), zero in a
+// direction in which nothing holds the element. Held are: the base row of the
+// wall (x and y); the left column in x for the panel and free tension; the
+// bottom and top rows of the panel in y; the bottom-left element of free
+// tension in y.
+export function supportReactions(field) {
+  const {n, height, thickness, caseType} = field;
+  const {sumX, sumY} = springSums(field);
+  const load = field.tractionPa * thickness * height / n, values = new Float64Array(2 * n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const cell = j * n + i;
+    const heldX = caseType === 'wall' ? j === 0 : i === 0;
+    const heldY = caseType === 'wall' ? j === 0 : caseType === 'panel' ? j === 0 || j === n - 1 : cell === 0;
+    if (heldX) values[2*cell] = -sumX[cell] - (i === n - 1 ? load : 0);
+    if (heldY) values[2*cell+1] = -sumY[cell];
   }
   return values;
 }

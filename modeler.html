@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e7e7e3">
+  <title>AEM Studio · 형상 모델러</title>
+  <meta name="description" content="형상을 그리면 정사각 요소로 나누어 표준 AEM과 대각 스프링 AEM을 나란히 해석하고 비교하는 2차원 응용요소법 도구">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151515'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Crect x='7' y='7' width='7' height='7'/%3E%3Crect x='18' y='7' width='7' height='7'/%3E%3Crect x='7' y='18' width='7' height='7'/%3E%3C/g%3E%3Crect x='18' y='18' width='7' height='7' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modeler/modeler.css">
+</head>
+<body class="modeler-page">
+  <header class="masthead">
+    <a class="brand" href="index.html" aria-label="AEM Studio 홈"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-name">AEM<span class="brand-light">studio</span></span></a>
+    <nav aria-label="주 메뉴">
+      <a class="nav-item active" href="modeler.html" aria-current="page">형상 모델러</a>
+      <a class="nav-item" href="paper.html">논문 예제</a>
+      <a class="nav-item" href="guide.html">사용 가이드</a>
+    </nav>
+    <div class="masthead-right"><span class="local-tag"><span></span> 브라우저 안에서 계산</span><a class="icon-button" id="help-top" href="guide.html#modeler" aria-label="사용 가이드">?</a></div>
+  </header>
+  <div class="sheet">
+    <main id="main-content">
+      <section class="hero hero-modeler" aria-label="예제 모델에서 시작">
+        <h1 class="sr-only">형상 모델러</h1>
+        <div class="template-strip" id="templates" role="group" aria-label="예제 모델에서 시작"></div>
+      </section>
+
+      <div class="block-head">
+        <div><h2 class="report-heading">모델 만들기</h2></div>
+        <div class="heading-actions">
+          <button class="button secondary small" id="model-open" type="button">모델 열기</button>
+          <button class="button secondary small" id="model-save" type="button">모델 저장</button>
+          <input type="file" id="model-file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <section class="builder card" aria-label="모델 편집">
+        <div class="toolbar" role="toolbar" aria-label="그리기 도구">
+          <div class="tool-group"><span class="tool-label">그리기</span>
+            <div class="segments" id="tools-shape">
+              <button type="button" data-tool="select" title="선택·이동 (V)">선택</button>
+              <button type="button" data-tool="erase" title="지우기 (E)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 13.5 2.5 9.5l6-6 5 5-5 5z M6.5 13.5h7 M5.5 6.5l5 5"/></svg>지우기</button>
+              <button type="button" data-tool="copy" title="복사 (C 다음 O, 또는 Ctrl+C · Ctrl+V)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5h8v8h-8z M2.5 10.5v-8h8"/></svg>복사</button>
+              <button type="button" data-tool="move" title="이동 (M)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5m2-2 2 2M8 14.5l-2-2m2 2 2-2M1.5 8l2-2m-2 2 2 2M14.5 8l-2-2m2 2-2 2"/></svg>이동</button>
+              <button type="button" data-tool="rotate" title="회전 (R 다음 O)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-2-4.2M13.5 2v3.5H10"/></svg>회전</button>
+              <button type="button" data-tool="mirror" title="대칭 (M 다음 I)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13" stroke-dasharray="2 2"/><path d="M5.5 4.5 2 11.5h3.5z M10.5 4.5 14 11.5h-3.5z"/></svg>대칭</button>
+              <button type="button" data-tool="line" title="선 (L)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5 13.5 2.5"/><circle cx="2.5" cy="13.5" r="1.5"/><circle cx="13.5" cy="2.5" r="1.5"/></svg>선</button>
+              <button type="button" data-tool="arc" title="호 (A)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13C2 6 7 2.5 14 2.5"/></svg>호</button>
+              <button type="button" data-tool="rect" title="사각형 (R)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11v8.5h-11z"/></svg>사각형</button>
+              <button type="button" data-tool="circle" title="원 (C)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/></svg>원</button>
+            </div>
+          </div>
+          <div class="tool-group"><span class="tool-label">조건</span>
+            <div class="segments" id="tools-condition">
+              <button type="button" data-tool="support" title="지점 (S)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3 13 11.5H3z M2 14h12"/></svg>지점</button>
+              <button type="button" data-tool="load" title="분포하중 (D)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12 M3.5 3v9m-2-2.5 2 2.5 2-2.5 M8 3v9m-2-2.5 2 2.5 2-2.5 M12.5 3v9m-2-2.5 2 2.5 2-2.5"/></svg>분포하중</button>
+              <button type="button" data-tool="pload" title="집중하중 (F)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v12m-3.5-4 3.5 4 3.5-4"/></svg>집중하중</button>
+            </div>
+          </div>
+          <div class="tool-group tool-end">
+            <button class="icon-button" id="undo" type="button" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)">↶</button>
+            <button class="icon-button" id="redo" type="button" aria-label="다시 실행" title="다시 실행 (Ctrl+Y)">↷</button>
+            <button class="button secondary small" id="clear-model" type="button">모두 지우기</button>
+          </div>
+        </div>
+        <div class="builder-body">
+          <div class="stage">
+            <canvas id="editor" tabindex="0" aria-label="모델 편집 화면. 도구를 골라 형상을 그리고, 변을 눌러 지점과 하중을 줍니다."></canvas>
+            <div class="command-line"><span class="command-prompt">명령</span><p id="tool-hint"></p><input id="command-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="x,y 입력" aria-label="좌표나 크기 입력. Enter로 적용" title="숫자를 치면 여기로 들어옵니다. x,y = 좌표, @가로,세로 = 직전 점 기준, 숫자 하나 = 길이나 반지름. Enter로 적용"></div>
+            <div class="stage-foot">
+              <span id="cursor-readout" title="십자선이 붙은 점의 좌표 x, y [m]">–, –</span>
+              <button type="button" class="status-toggle" data-toggle="snapGrid" title="요소 크기 간격으로 붙습니다 (F9)">격자 스냅</button>
+              <button type="button" class="status-toggle" data-toggle="snapObject" title="도형의 끝점·중간점·중심, 변의 끝과 중간에 붙습니다 (F3)">객체 스냅</button>
+              <button type="button" class="status-toggle" data-toggle="showGrid" title="격자선을 보이거나 숨깁니다 (F7)">격자 표시</button>
+              <button type="button" class="status-toggle" data-toggle="ortho" title="선을 가로·세로로만 그립니다 (F8, 누르는 동안은 Shift)">직교</button>
+              <button type="button" class="status-toggle plain" id="fit-view" title="모델 전체가 보이게 맞춥니다 (Home, 또는 휠 단추 두 번). 휠로 확대·축소, 휠 단추를 누른 채 끌어 이동">전체 보기</button>
+              <span id="mesh-readout" role="status"></span>
+            </div>
+          </div>
+          <aside class="inspector" aria-label="모델 구성">
+            <div class="inspector-block">
+              <div class="inspector-head"><h3>형상</h3><button class="text-button" id="add-rect" type="button">＋ 숫자로 추가</button></div>
+              <ul class="item-list" id="shape-list"></ul>
+            </div>
+            <div class="inspector-block">
+              <div class="inspector-head"><h3>지점</h3></div>
+              <ul class="item-list" id="support-list"></ul>
+            </div>
+            <div class="inspector-block">
+              <div class="inspector-head"><h3>하중</h3></div>
+              <ul class="item-list" id="load-list"></ul>
+            </div>
+          </aside>
+        </div>
+        <form class="condition-bar" id="condition-form" aria-label="해석 조건" novalidate>
+          <label><span class="cap">탄성계수 E <span class="unit">GPa</span></span><input name="E" type="number" min="0.000001" step="any" required></label>
+          <label class="nu-field"><span class="cap">포아송비 ν <output id="nu-output"></output></span><input name="nu" type="range" min="0" max="0.33" step="0.01"></label>
+          <label><span class="cap">두께 t <span class="unit">m</span></span><input name="t" type="number" min="0.000001" step="any" required></label>
+          <label class="h-field"><span class="cap">요소 크기 h <span class="unit">m</span></span>
+            <span class="h-row"><input name="h" type="number" min="0.000001" step="any" required><button type="button" class="step-button" id="h-finer" title="요소를 절반 크기로">½</button><button type="button" class="step-button" id="h-coarser" title="요소를 두 배 크기로">×2</button></span>
+          </label>
+          <label class="n-field"><span class="cap">분할 수 <span class="unit">긴 변 기준</span></span><input name="n" type="number" min="1" step="any" title="모델의 긴 변을 몇 칸으로 나눌지 정합니다. 바꾸면 요소 크기가 따라 바뀝니다."></label>
+          <label class="gravity-field"><span><input name="gravityOn" type="checkbox"> 자중 <span class="unit">kN/m³</span></span><input name="gamma" type="number" min="0" step="any"></label>
+          <p class="solve-status" id="solve-status" role="status"></p>
+          <button type="button" class="button primary small" id="solve-now" hidden>해석 실행</button>
+        </form>
+      </section>
+      <div class="notice" id="model-notice" role="alert" hidden></div>
+
+      <div class="block-head" id="results">
+        <div><h2 class="report-heading">두 모델 비교</h2><p>같은 요소, 같은 하중입니다. 다른 것은 스프링 강성과 대각 스프링뿐입니다.</p></div>
+        <div class="view-controls">
+          <label>요소 색<select id="quantity"></select></label>
+          <div class="segments" id="view-mode" role="group" aria-label="보기"><button type="button" data-mode="side">나란히</button><button type="button" data-mode="overlay">겹쳐 보기</button><button type="button" data-mode="diff">차이</button></div>
+          <div class="export-buttons"><button class="button secondary small" id="export-picture" type="button" title="지금 보이는 결과 그림을 PNG 파일로 저장합니다">그림 저장</button><button class="button secondary small" id="export-table" type="button" title="모든 요소의 변위와 응력을 CSV 파일로 저장합니다 (엑셀에서 열림)">수치 저장 (CSV)</button></div>
+        </div>
+      </div>
+      <section class="results card" aria-label="해석 결과">
+        <div class="playbar">
+          <button class="button primary small" id="play" type="button">▶ 하중 재생</button>
+          <label class="range-field">하중 <output id="progress-output">100%</output><input id="progress" type="range" min="0" max="100" value="100" step="1"></label>
+          <label class="range-field">변형 확대 <output id="mag-output"></output><input id="mag" type="range" min="0" max="300" value="100" step="5"></label>
+          <label class="range-field" id="exaggerate-field" hidden>차이 과장 <output id="exaggerate-output"></output><input id="exaggerate" type="range" min="0" max="5" step="1" value="0" title="두 윤곽 사이의 차이를 몇 배로 키워 그릴지 정합니다. 두 번 누르면 자동으로 돌아갑니다."></label>
+          <label class="check-field"><input id="ghost" type="checkbox" checked> 변형 전 윤곽</label>
+          <label class="check-field"><input id="reactions" type="checkbox" checked> 지점 반력</label>
+        </div>
+        <div class="result-pair" id="result-pair">
+          <figure class="result-pane" data-model="standard">
+            <figcaption><span class="model-swatch standard"></span><strong>표준 AEM</strong><span class="pane-note">kₙ = EA/L · kₛ = 2GA/L</span><span class="pane-value" id="value-standard"></span></figcaption>
+            <canvas id="canvas-standard" tabindex="0" aria-label="표준 AEM 결과. 요소를 누르면 값을 봅니다."></canvas>
+          </figure>
+          <figure class="result-pane" data-model="diagonal">
+            <figcaption><span class="model-swatch diagonal"></span><strong>대각 스프링 AEM</strong><span class="pane-note">법선·전단 재배분 + 대각 스프링</span><span class="pane-value" id="value-diagonal"></span></figcaption>
+            <canvas id="canvas-diagonal" tabindex="0" aria-label="대각 스프링 AEM 결과. 요소를 누르면 값을 봅니다."></canvas>
+          </figure>
+          <figure class="result-pane" data-model="diff" hidden>
+            <figcaption><strong id="diff-title">대각 스프링 AEM − 표준 AEM</strong><span class="pane-note" id="diff-note">변형 전 형상 위에 차이만 표시</span><span class="pane-value" id="value-diff"></span></figcaption>
+            <canvas id="canvas-diff" tabindex="0" aria-label="두 모델의 차이. 요소를 누르면 값을 봅니다."></canvas>
+          </figure>
+          <div class="result-empty" id="result-empty" hidden><strong>아직 결과가 없습니다</strong><p id="result-empty-text">형상에 지점과 하중을 지정하면 바로 계산합니다.</p></div>
+        </div>
+        <div class="legend-row"><span id="legend-title"></span><span class="legend-min" id="legend-min"></span><span class="legend-bar" id="legend-bar"></span><span class="legend-max" id="legend-max"></span><span class="overlay-key" id="overlay-key" hidden><i class="legend-key dashed" style="border-color:#698b98"></i> 표준 AEM <i class="legend-key" style="border-color:#288177;margin-left:12px"></i> 대각 스프링 AEM</span><span class="legend-note" id="legend-note"></span></div>
+      </section>
+
+      <section class="numbers" aria-label="수치 비교">
+        <div class="chart-column">
+        <div class="card numbers-table">
+          <div class="card-heading"><h2>수치 비교</h2><span class="pill" id="probe-pill">요소 선택 안 됨</span></div>
+          <div class="table-scroll" id="numbers-wrap"></div>
+          <p class="table-note" id="numbers-note"></p>
+        </div>
+        <div class="card profile-card" id="study-card">
+          <div class="card-heading"><h2 id="study-title">격자 수렴</h2>
+            <div class="study-controls"><label>값 <select id="study-measure"></select></label><button class="button primary small" id="study-run" type="button">수렴 계산</button></div>
+          </div>
+          <div class="chart-wrap"><svg id="study-chart" viewBox="0 0 640 300" role="img" aria-labelledby="study-title"></svg></div>
+          <div class="table-scroll" id="study-table"></div>
+          <p class="table-note" id="study-note"></p>
+        </div>
+        </div>
+        <div class="chart-column">
+          <div class="card profile-card">
+            <div class="card-heading"><h2 id="response-title">하중–응답</h2></div>
+            <div class="chart-legend" id="response-legend"></div>
+            <div class="chart-wrap"><svg id="response-chart" viewBox="0 0 640 300" role="img" aria-labelledby="response-title"></svg></div>
+            <p class="table-note">선택한 요소에서 하중이 0에서 100%로 커질 때의 값입니다. ‘하중 재생’을 누르면 선이 따라 그려지고, 오른쪽 칸은 선 끝을 같은 배율로 확대해 세 해가 벌어지는 것을 보여 줍니다.</p>
+          </div>
+          <div class="card profile-card">
+            <div class="card-heading"><h2 id="profile-title">단면 분포</h2>
+              <div class="segments" id="cut-mode" role="group" aria-label="단면 방향"><button type="button" data-cut="x">가로 단면</button><button type="button" data-cut="y">세로 단면</button></div>
+            </div>
+            <div class="chart-legend" id="profile-legend"></div>
+            <div class="chart-wrap" id="profile-wrap"><svg id="profile-chart" viewBox="0 0 640 300" role="img" aria-labelledby="profile-title"></svg><div class="chart-tooltip" id="profile-tooltip" hidden></div></div>
+            <p class="table-note" id="profile-note">결과 그림에서 요소를 누르면 그 요소를 지나는 단면을 그립니다.</p>
+          </div>
+        </div>
+      </section>
+      <footer><span><strong>AEM</strong>studio <span class="footer-divider">/</span> 2차원 응용요소법 형상 모델러</span><span>선형탄성 평면응력 · 정사각 요소</span></footer>
+    </main>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="modeler/modeler.js"></script>
+</body>
+</html>

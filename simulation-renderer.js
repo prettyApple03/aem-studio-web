@@ -1,5 +1,5 @@
 import {springStiffness} from './spring-model.js';
-import {elementStresses, STRESS_COMPONENTS} from './stress.js';
+import {elementStresses, supportReactions, STRESS_COMPONENTS} from './stress.js';
 
 // Geometry follows routeb_aem.assemble: three DOFs per cell, x increasing first
 // in each row, and zero initial separation between the two face attachments.
@@ -15,6 +15,7 @@ const fitCache = new WeakMap();
 const caseFitCache = new WeakMap();
 const forceRangeCache = new WeakMap();
 const stressCache = new WeakMap();
+const reactionCache = new WeakMap();
 const stressRangeCache = new WeakMap();
 
 function modelField(scene) {
@@ -496,24 +497,85 @@ const LOAD_ARROW_PIXELS=23;
 const REACTION_ARROW_GAIN=3;
 const REACTION_ROOM_PIXELS=26;
 
-// Arrows for the top and bottom reaction sums of the confined panel. They
-// point the way the support pushes or pulls the panel (+y is up).
-function drawPanelReactions(ctx,field,toScreen,poses,progress) {
-  const {topY_N:top,bottomY_N:bottom}=field.reactions??{};
-  if(field.caseType!=='panel' || !(field.appliedLoad>0))return;
-  const cellH=field.height/field.n, count=Math.min(5,field.n);
-  const pixels=value=>LOAD_ARROW_PIXELS*REACTION_ARROW_GAIN*progress*value/field.appliedLoad;
-  for(let k=0;k<count;k++){
-    const i=Math.round(k*(field.n-1)/Math.max(1,count-1));
-    for(const [value,id,edge,outward] of [[top,field.n*(field.n-1)+i,cellH/2,-1],[bottom,i,-cellH/2,1]]){
-      if(!Number.isFinite(value))continue;
-      const length=pixels(value);                       // + means the force acts upward
-      const [x,y]=toScreen(poses[id].point(0,edge));
-      const near=y+outward*8, far=near+outward*Math.abs(length);
-      // Screen y grows downward: an upward force points to smaller y.
-      const upward=length>0, headAtFar=(outward<0)===upward;
-      arrow(ctx,[x,headAtFar?near:far],[x,headAtFar?far:near],colors.reaction,1.6);
+const ARROW_SPACING_PIXELS=9;
+
+// Which of n elements along an edge carry an arrow: every one while they are
+// ARROW_SPACING_PIXELS apart, otherwise evenly thinned with both ends kept.
+function arrowIndices(n,cellPixels) {
+  const every=Math.max(1,Math.ceil(ARROW_SPACING_PIXELS/cellPixels));
+  const count=Math.min(n,Math.max(2,Math.floor((n-1)/every)+1));
+  return Array.from({length:count},(_,k)=>Math.round(k*(n-1)/Math.max(1,count-1)));
+}
+
+// A distributed force the way structural drawings show it: a faint band along
+// the whole stretch it acts on, closed by a line, with the arrows inside. The
+// band says the force is spread over the edge; the arrows only give direction.
+// near and far are the two long sides of the band, in the same order.
+function forceBand(ctx,near,far,color) {
+  polygon(ctx,[...near,...far.slice().reverse()],color+'26',null);
+  ctx.beginPath();
+  far.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.strokeStyle=color+'b0';ctx.lineWidth=1;ctx.lineJoin='round';ctx.stroke();
+}
+
+// The traction acts on every element of the right column (q·t·dy each).
+function drawEdgeLoad(ctx,field,toScreen,poses,progress,cellPixels) {
+  const n=field.n, halfW=field.width/n/2, halfH=field.height/n/2, length=LOAD_ARROW_PIXELS*progress;
+  if(length<1)return;
+  // The band runs through the middle of each loaded face and ends at the outer
+  // corners; following every corner would make it jagged where elements turn.
+  const near=[],far=[];
+  const through=(j,ry)=>{
+    const [x,y]=toScreen(poses[j*n+n-1].point(halfW,ry));
+    near.push([x+3,y]);far.push([x+4+length,y]);
+  };
+  through(0,-halfH);
+  for(let j=0;j<n;j++)through(j,0);
+  through(n-1,halfH);
+  forceBand(ctx,near,far,colors.orange);
+  for(const j of arrowIndices(n,cellPixels)){
+    const [x,y]=toScreen(poses[j*n+n-1].point(halfW,0));
+    arrow(ctx,[x+3,y],[x+4+length,y],colors.orange,1.6);
+  }
+}
+
+// Support reactions at full load per element, see stress.js; kept per displacement field.
+function reactionsOf(field) {
+  if(!reactionCache.has(field.dofs))reactionCache.set(field.dofs,supportReactions(field));
+  return reactionCache.get(field.dofs);
+}
+
+// Vertical reactions of the confined panel: every element of the top and of
+// the bottom row is held, and each gets its own reaction. The band is stepped,
+// one step per element, as long as that element's reaction arrow; the arrows
+// point the way the support pushes or pulls the panel (+y is up). An arrow of
+// the load stands for the load on one element, q·t·dy, and so does the scale here.
+function drawPanelReactions(ctx,field,toScreen,poses,progress,cellPixels) {
+  if(field.caseType!=='panel' || !(field.appliedLoad>0) || !(progress>0))return;
+  const n=field.n, halfW=field.width/n/2, halfH=field.height/n/2, values=reactionsOf(field);
+  const pixels=value=>LOAD_ARROW_PIXELS*REACTION_ARROW_GAIN*progress*value*n/field.appliedLoad;
+  const shown=new Set(arrowIndices(n,cellPixels));
+  for(const [row,edge,outward] of [[n-1,halfH,-1],[0,-halfH,1]]){
+    const near=[],far=[],arrows=[];
+    let longest=0;
+    for(let i=0;i<n;i++){
+      const id=row*n+i, length=pixels(values[2*id+1]);   // + means the force acts upward
+      longest=Math.max(longest,Math.abs(length));
+      for(const rx of [-halfW,halfW]){
+        const [x,y]=toScreen(poses[id].point(rx,edge));
+        near.push([x,y+outward*8]);far.push([x,y+outward*(8+Math.abs(length))]);
+      }
+      if(shown.has(i)){
+        const [x,y]=toScreen(poses[id].point(0,edge));
+        const from=y+outward*8, to=from+outward*Math.abs(length);
+        // Screen y grows downward: an upward force points to smaller y.
+        const headAtFar=(outward<0)===(length>0);
+        arrows.push(headAtFar?[[x,from],[x,to]]:[[x,to],[x,from]]);
+      }
     }
+    if(longest<1)continue;
+    forceBand(ctx,near,far,colors.reaction);
+    for(const [a,b] of arrows)arrow(ctx,a,b,colors.reaction,1.6);
   }
 }
 
@@ -673,19 +735,15 @@ function drawOverview(canvas,field,options,face) {
   if(options.showReference)drawReference(ctx,field,screen,fine);
   if(options.showSprings||options.showForces)drawOverviewConnections(ctx,field,frames,screen,face,{...options,cellPixels,denseForces,fine,rects});
   drawSupports(ctx,field,screen,frames,cellPixels);
-  drawPanelReactions(ctx,field,screen,frames,progress);
-  const count=Math.min(5,field.n);
-  for(let k=0;k<count&&progress>0;k++){
-    const j=Math.round(k*(field.n-1)/Math.max(1,count-1)), id=j*field.n+field.n-1;
-    const [x,y]=screen(frames[id].point(field.width/field.n/2,0));
-    arrow(ctx,[x+3,y],[x+4+LOAD_ARROW_PIXELS*progress,y],colors.orange,1.6);
-  }
+  drawPanelReactions(ctx,field,screen,frames,progress,cellPixels);
+  drawEdgeLoad(ctx,field,screen,frames,progress,cellPixels);
   ctx.setLineDash([4,3]); polygon(ctx,shapeOf(face.adjacent),null,'#4c715f',1.5);ctx.setLineDash([]);
   polygon(ctx,shapeOf(selected),null,'#fff',4);
   polygon(ctx,shapeOf(selected),null,colors.ink,2.2);
   const p=screen(frames[selected].center);dot(ctx,p,3.2,'#fff');dot(ctx,p,1.7,colors.ink);
   hitRegions.set(canvas,fine?{rects}:shapes);
   const bx=16, by=16;
+  let shadeEnd;                 // right end of the shade legend, the load legend stays clear of it
   label(ctx,SHADES[stress?options.shade:'u'],bx,by,{bold:true});
   if(stress){
     // Compression on the left, tension on the right; beyond the limit the end colour.
@@ -695,23 +753,33 @@ function drawOverview(canvas,field,options,face) {
     ctx.fillStyle='#5f797088';ctx.fillRect(bx+57.5,by-5,1,10);
     const limit=(stress.limit/1e6).toPrecision(3);
     label(ctx,'−'+limit+' … +'+limit+' MPa',bx+95,by,{size:11});
+    shadeEnd=bx+95+ctx.measureText('−'+limit+' … +'+limit+' MPa').width;
   } else {
     const ramp=ctx.createLinearGradient(bx+24,0,bx+65,0);
     ramp.addColorStop(0,cellColor(0));ramp.addColorStop(1,cellColor(fillGain));
     ctx.fillStyle=ramp;ctx.fillRect(bx+24,by-3,42,6);
     label(ctx,'0 – '+(fit.maxMotion*1000).toFixed(3)+' mm',bx+73,by,{size:11});
+    shadeEnd=bx+73+ctx.measureText('0 – '+(fit.maxMotion*1000).toFixed(3)+' mm').width;
   }
   if(options.showForces)drawForceLegend(ctx,by+20,denseForces);
   const axis=[18,h-12];
   arrow(ctx,axis,[axis[0]+19,axis[1]],colors.ink,1);
   arrow(ctx,axis,[axis[0],axis[1]-19],colors.ink,1);
   label(ctx,'x',axis[0]+24,axis[1],{size:11});label(ctx,'y',axis[0],axis[1]-25,{size:11,align:'center'});
-  if(field.caseType==='panel'){
-    const right=w-12, y=h-12;
-    label(ctx,'수직 반력 (하중 화살표의 '+REACTION_ARROW_GAIN+'배 축척)',right,y,{size:11,align:'right',color:colors.reaction});
-    const textWidth=ctx.measureText('수직 반력 (하중 화살표의 '+REACTION_ARROW_GAIN+'배 축척)').width;
-    arrow(ctx,[right-textWidth-9,y+6],[right-textWidth-9,y-7],colors.reaction,1.6);
-  }
+  // What the arrows stand for. Both forces are spread over a whole edge, and
+  // the legends say so, in the longest wording that fits beside what is already there.
+  const legend=(wordings,y,color,vertical,left)=>{
+    const right=w-12;
+    ctx.font='11px "Noto Sans KR", "Malgun Gothic", sans-serif';
+    const chosen=wordings.find(text=>right-ctx.measureText(text).width-26>=left);
+    if(!chosen)return;
+    label(ctx,chosen,right,y,{size:11,align:'right',color});
+    const x=right-ctx.measureText(chosen).width-9;
+    if(vertical)arrow(ctx,[x,y+6],[x,y-7],color,1.6);else arrow(ctx,[x-9,y],[x+4,y],color,1.6);
+  };
+  legend(['분포하중 · 오른쪽 변 전체에 고르게 작용','분포하중 · 오른쪽 변 전체','분포하중 · 변 전체'],by,colors.orange,false,shadeEnd+10);
+  if(field.caseType==='panel')legend(['수직 반력 · 윗변과 아랫변 전체, 요소마다 (하중 화살표의 '+REACTION_ARROW_GAIN+'배 축척)',
+    '수직 반력 · 윗변·아랫변 전체 ('+REACTION_ARROW_GAIN+'배 축척)','수직 반력 · 변 전체 ('+REACTION_ARROW_GAIN+'배)'],h-12,colors.reaction,true,52);
 }
 
 // The detail is an exploded view. A constant visual separation is added on
